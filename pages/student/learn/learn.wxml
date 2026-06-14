@@ -1,0 +1,84 @@
+<view class="learn-page page">
+  <!-- 空状态 -->
+  <view class="empty-state" wx:if="{{phase === 'empty'}}">
+    <view class="empty-icon">📖</view>
+    <text class="empty-title">暂无单词可练</text>
+    <text class="empty-desc">请联系教师添加单词到词库</text>
+  </view>
+
+  <!-- 练习小结 -->
+  <view class="summary-panel" wx:elif="{{phase === 'summary'}}">
+    <view class="page-header">
+      <text class="section-label">练习完成</text>
+      <view class="page-title">本轮小结</view>
+    </view>
+    <view class="card summary-card">
+      <view class="summary-item">
+        <text class="summary-num summary-num--passed">{{summary.passed}}</text>
+        <text class="summary-label">过关</text>
+      </view>
+      <view class="summary-item">
+        <text class="summary-num summary-num--failed">{{summary.failed}}</text>
+        <text class="summary-label">验证失败</text>
+      </view>
+      <view class="summary-item">
+        <text class="summary-num summary-num--unknown">{{summary.unknown}}</text>
+        <text class="summary-label">不认识</text>
+      </view>
+    </view>
+    <view class="btn-primary summary-btn" bindtap="onRestart">再来一轮</view>
+  </view>
+
+  <!-- 单词展示 -->
+  <view class="word-panel" wx:elif="{{phase === 'word'}}">
+    <view class="progress-bar">
+      <text class="progress-text">第 {{currentIndex + 1}} / {{totalCount}} 个</text>
+    </view>
+    <view class="word-display">
+      <text class="word-main">{{currentWord.word}}</text>
+      <text class="word-phonetic" wx:if="{{currentWord.phonetic}}">{{currentWord.phonetic}}</text>
+      <view class="sound-btn" bindtap="onPlaySound" hover-class="sound-btn--hover">
+        <text class="sound-icon">▶</text>
+        <text class="sound-text">播放读音</text>
+      </view>
+    </view>
+    <view class="action-row">
+      <view class="btn-outline action-btn-half" bindtap="onUnknown">不认识</view>
+      <view class="btn-primary action-btn-half" bindtap="onKnow">认识</view>
+    </view>
+  </view>
+
+  <!-- 验证题 -->
+  <view class="verify-panel" wx:elif="{{phase === 'verify'}}">
+    <view class="progress-bar">
+      <text class="progress-text">验证 · 第 {{currentIndex + 1}} / {{totalCount}} 个</text>
+    </view>
+    <view class="verify-question">
+      <text class="verify-word">{{currentWord.word}}</text>
+      <text class="verify-prompt">请选择该单词的正确释义</text>
+    </view>
+    <view class="option-list">
+      <view
+        class="option-item {{selectedOption === item ? (item === currentWord.meaning ? 'option-item--correct' : 'option-item--wrong') : ''}} {{answerLocked ? 'option-item--locked' : ''}}"
+        wx:for="{{options}}"
+        wx:key="*this"
+        data-option="{{item}}"
+        bindtap="onSelectOption"
+      >{{item}}</view>
+    </view>
+  </view>
+
+  <!-- 释义反馈 -->
+  <view class="feedback-panel" wx:elif="{{phase === 'feedback'}}">
+    <view class="feedback-header">
+      <text class="feedback-title">{{feedbackTitle}}</text>
+      <text class="feedback-word">{{currentWord.word}}</text>
+      <text class="feedback-phonetic" wx:if="{{feedbackPhonetic}}">{{feedbackPhonetic}}</text>
+    </view>
+    <view class="card feedback-card">
+      <text class="feedback-label">正确释义</text>
+      <text class="feedback-meaning">{{feedbackMeaning}}</text>
+    </view>
+    <view class="btn-primary feedback-btn" bindtap="onNext">下一个</view>
+  </view>
+</view>

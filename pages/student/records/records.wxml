@@ -1,0 +1,54 @@
+<view class="records-page page">
+  <view class="page-header">
+    <text class="section-label">学生端</text>
+    <view class="page-title">学习记录</view>
+  </view>
+
+  <view class="card stats-card">
+    <view class="stats-grid">
+      <view class="stats-cell">
+        <text class="stats-num">{{stats.todayPassed}}</text>
+        <text class="stats-label">今日过关</text>
+      </view>
+      <view class="stats-cell">
+        <text class="stats-num stats-num--review">{{stats.todayReview}}</text>
+        <text class="stats-label">待复习</text>
+      </view>
+      <view class="stats-cell">
+        <text class="stats-num stats-num--total">{{stats.totalPassed}}</text>
+        <text class="stats-label">累计过关</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="card filter-card">
+    <view class="filter-row">
+      <text class="filter-label">日期</text>
+      <picker class="date-picker" mode="date" value="{{selectedDate}}" bindchange="onDateChange">
+        <view class="date-picker-value">
+          <text>{{selectedDate}}</text>
+          <text class="date-picker-arrow">▼</text>
+        </view>
+      </picker>
+    </view>
+  </view>
+
+  <view class="record-list" wx:if="{{recordList.length}}">
+    <view class="record-item" wx:for="{{recordList}}" wx:key="id">
+      <view class="record-main">
+        <view class="record-header">
+          <text class="record-word">{{item.word}}</text>
+          <text class="status-badge {{item.statusClass}}">{{item.statusLabel}}</text>
+        </view>
+        <text class="record-meaning">{{item.meaning}}</text>
+        <text class="record-time" wx:if="{{item.timeDisplay}}">{{item.timeDisplay}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="empty-state" wx:else>
+    <view class="empty-icon">📋</view>
+    <text class="empty-title">暂无记录</text>
+    <text class="empty-desc">该日期还没有记单词记录</text>
+  </view>
+</view>

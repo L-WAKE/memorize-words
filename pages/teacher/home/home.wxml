@@ -1,0 +1,89 @@
+<view class="home-page">
+  <view class="page-content">
+    <view class="page-header">
+      <text class="section-label">教师端</text>
+      <view class="page-title">学生列表</view>
+      <view class="page-subtitle">共 {{students.length}} 名学生</view>
+    </view>
+
+    <view class="word-lib-entry" bindtap="onGoWordLib" hover-class="word-lib-entry--hover">
+      <view class="word-lib-entry-left">
+        <text class="word-lib-entry-title">单词库管理</text>
+        <text class="word-lib-entry-desc">维护单词、释义与干扰项</text>
+      </view>
+      <text class="word-lib-entry-arrow">›</text>
+    </view>
+
+    <block wx:if="{{students.length}}">
+      <view class="student-card" wx:for="{{students}}" wx:key="id">
+        <view class="student-card-header">
+          <view class="student-info" bindtap="onGoDetail" data-id="{{item.id}}" data-name="{{item.studentName}}">
+            <text class="student-name">{{item.studentName}}</text>
+            <text class="student-meta" wx:if="{{item.studentAge || item.studentGrade}}">
+              <text wx:if="{{item.studentAge}}">{{item.studentAge}} 岁</text>
+              <text wx:if="{{item.studentAge && item.studentGrade}}"> · </text>
+              <text wx:if="{{item.studentGrade}}">{{item.studentGrade}}</text>
+            </text>
+          </view>
+          <view class="student-actions">
+            <view class="action-btn" hover-class="action-btn--hover" data-id="{{item.id}}" data-name="{{item.studentName}}" catchtap="onGoDetail">记录</view>
+            <view class="action-btn" hover-class="action-btn--hover" data-id="{{item.id}}" data-name="{{item.studentName}}" catchtap="onGoEvaluation">评价</view>
+            <view class="action-btn" hover-class="action-btn--hover" data-id="{{item.id}}" catchtap="onEdit">编辑</view>
+            <view class="action-btn action-btn--danger" hover-class="action-btn--hover" data-id="{{item.id}}" data-name="{{item.studentName}}" catchtap="onDelete">删除</view>
+          </view>
+        </view>
+
+        <view class="student-row" bindtap="onGoDetail" data-id="{{item.id}}" data-name="{{item.studentName}}">
+          <text class="row-label">今日过关</text>
+          <text class="row-value row-value--highlight">{{item.todayPassed}} 个</text>
+        </view>
+      </view>
+    </block>
+
+    <view class="empty-state" wx:else>
+      <view class="empty-icon">📋</view>
+      <text class="empty-title">暂无学生</text>
+      <text class="empty-desc">点击右下角按钮添加第一名学生</text>
+      <view class="btn-primary empty-add-btn" catchtap="onAdd">新增学生</view>
+    </view>
+  </view>
+
+  <view class="fab" hover-class="fab--hover" catchtap="onAdd" wx:if="{{students.length && !formVisible}}">
+    <text class="fab-icon">+</text>
+  </view>
+
+  <view class="modal-mask" wx:if="{{formVisible}}" catchtap="onFormCancel" catchtouchmove="preventMove">
+    <view class="modal-panel" catchtap="preventMove">
+      <view class="modal-header">
+        <text class="modal-title">{{formMode === 'add' ? '新增学生' : '编辑学生'}}</text>
+        <text class="modal-close" catchtap="onFormCancel">取消</text>
+      </view>
+
+      <scroll-view class="modal-body" scroll-y>
+        <view class="form-group">
+          <text class="form-label">学生姓名</text>
+          <input class="form-input" placeholder="2～20 字" value="{{form.studentName}}" data-field="studentName" bindinput="onFormInput" />
+          <text class="form-hint form-hint--error" wx:if="{{formErrors.studentName}}">{{formErrors.studentName}}</text>
+        </view>
+
+        <view class="form-group">
+          <text class="form-label">学生年龄（选填）</text>
+          <input class="form-input" type="number" placeholder="3～18" value="{{form.studentAge}}" data-field="studentAge" bindinput="onFormInput" />
+          <text class="form-hint form-hint--error" wx:if="{{formErrors.studentAge}}">{{formErrors.studentAge}}</text>
+        </view>
+
+        <view class="form-group form-group--last">
+          <text class="form-label">年级（选填）</text>
+          <picker mode="selector" range="{{gradeOptions}}" value="{{gradeIndex >= 0 ? gradeIndex : 0}}" bindchange="onGradeChange">
+            <view class="form-input picker-value">{{form.studentGrade || '请选择年级'}}</view>
+          </picker>
+        </view>
+      </scroll-view>
+
+      <view class="modal-footer modal-footer--safe">
+        <view class="btn-outline modal-btn" catchtap="onFormCancel">取消</view>
+        <view class="btn-primary modal-btn" catchtap="onFormSubmit">保存</view>
+      </view>
+    </view>
+  </view>
+</view>

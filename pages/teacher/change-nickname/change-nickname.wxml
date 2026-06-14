@@ -1,0 +1,16 @@
+<view class="page page--no-tab form-page">
+  <view class="card">
+    <view class="form-group">
+      <text class="form-label">昵称</text>
+      <input
+        class="form-input"
+        placeholder="请输入昵称"
+        maxlength="20"
+        value="{{nickname}}"
+        bindinput="onInput"
+      />
+      <text class="form-hint form-hint--error" wx:if="{{error}}">{{error}}</text>
+    </view>
+    <button class="btn-primary btn-primary--block" bindtap="onSubmit">保存</button>
+  </view>
+</view>

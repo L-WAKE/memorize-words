@@ -1,0 +1,245 @@
+<view class="word-lib-page page--no-tab">
+  <view class="page-header">
+    <text class="section-label">教师端</text>
+    <view class="page-title">单词库</view>
+    <view class="page-subtitle">共 {{words.length}} 个单词</view>
+  </view>
+
+  <view class="toolbar">
+    <block wx:if="{{!batchMode}}">
+      <view class="btn-primary toolbar-btn" catchtap="onAdd">新增</view>
+      <view class="btn-outline toolbar-btn" catchtap="onOpenBatchAdd">批量添加</view>
+      <view class="btn-outline toolbar-btn" catchtap="onOpenUpload">批量上传</view>
+      <view class="btn-outline toolbar-btn" catchtap="onToggleBatchMode">批量删除</view>
+    </block>
+    <block wx:else>
+      <view class="btn-outline toolbar-btn" catchtap="onToggleSelectAll">{{allSelected ? '取消全选' : '全选'}}</view>
+      <view class="btn-primary toolbar-btn toolbar-btn--danger" catchtap="onBatchDelete">删除选中({{selectedCount}})</view>
+      <view class="btn-text toolbar-btn-text" catchtap="onCancelBatch">取消</view>
+    </block>
+  </view>
+
+  <block wx:if="{{words.length}}">
+    <view class="word-card" wx:for="{{words}}" wx:key="id">
+      <view
+        class="word-check"
+        wx:if="{{batchMode}}"
+        data-id="{{item.id}}"
+        catchtap="onToggleSelect"
+      >
+        <view class="checkbox {{selectedIds[item.id] ? 'checkbox--checked' : ''}}">
+          <text wx:if="{{selectedIds[item.id]}}" class="checkbox-icon">✓</text>
+        </view>
+      </view>
+
+      <view class="word-card-body">
+        <view class="word-card-header">
+          <view class="word-card-main">
+            <text class="word-card-word">{{item.word}}</text>
+            <text class="word-card-phonetic" wx:if="{{item.phonetic}}">{{item.phonetic}}</text>
+          </view>
+          <view class="word-card-status {{item.enabled ? 'word-card-status--on' : 'word-card-status--off'}}">
+            {{item.enabled ? '启用' : '停用'}}
+          </view>
+        </view>
+        <view class="word-card-row">
+          <text class="word-card-label">释义</text>
+          <text class="word-card-value">{{item.meaning}}</text>
+        </view>
+        <view class="word-card-row">
+          <text class="word-card-label">干扰项</text>
+          <text class="word-card-value">{{item.distractorsDisplay}}</text>
+        </view>
+        <view class="word-card-actions" wx:if="{{!batchMode}}">
+          <view class="action-btn" data-id="{{item.id}}" catchtap="onEdit">编辑</view>
+          <view class="action-btn action-btn--danger" data-id="{{item.id}}" data-word="{{item.word}}" catchtap="onDelete">删除</view>
+        </view>
+      </view>
+    </view>
+  </block>
+
+  <view class="empty-state" wx:else>
+    <view class="empty-icon">📚</view>
+    <text class="empty-title">暂无单词</text>
+    <text class="empty-desc">可通过上方按钮新增、批量添加或 Excel 上传</text>
+    <view class="empty-actions">
+      <view class="btn-primary empty-add-btn" catchtap="onAdd">新增单词</view>
+      <view class="btn-outline empty-add-btn" catchtap="onOpenUpload">Excel 批量上传</view>
+    </view>
+  </view>
+</view>
+
+<view class="modal-mask" wx:if="{{formVisible}}" catchtap="onFormCancel" catchtouchmove="preventMove">
+  <view class="modal-panel" catchtap="preventMove">
+    <view class="modal-header">
+      <text class="modal-title">{{formMode === 'add' ? '新增单词' : '编辑单词'}}</text>
+      <text class="modal-close" catchtap="onFormCancel">取消</text>
+    </view>
+
+    <scroll-view class="modal-body" scroll-y>
+      <view class="form-group">
+        <text class="form-label">单词</text>
+        <input class="form-input" placeholder="英文单词" value="{{form.word}}" data-field="word" bindinput="onFormInput" />
+        <text class="form-hint form-hint--error" wx:if="{{formErrors.word}}">{{formErrors.word}}</text>
+      </view>
+
+      <view class="form-group">
+        <text class="form-label">释义</text>
+        <input class="form-input" placeholder="中文释义" value="{{form.meaning}}" data-field="meaning" bindinput="onFormInput" />
+        <text class="form-hint form-hint--error" wx:if="{{formErrors.meaning}}">{{formErrors.meaning}}</text>
+      </view>
+
+      <view class="form-group">
+        <text class="form-label">干扰项</text>
+        <input class="form-input" placeholder="用顿号分隔，如：香蕉、橙子、梨" value="{{form.distractorsText}}" data-field="distractorsText" bindinput="onFormInput" />
+      </view>
+
+      <view class="form-group">
+        <text class="form-label">音标（选填）</text>
+        <input class="form-input" placeholder="/ˈæpl/" value="{{form.phonetic}}" data-field="phonetic" bindinput="onFormInput" />
+      </view>
+
+      <view class="form-group form-group--last">
+        <text class="form-label">纳入练习</text>
+        <switch checked="{{form.enabled}}" color="#0071e3" bindchange="onEnabledChange" />
+      </view>
+    </scroll-view>
+
+    <view class="modal-footer modal-footer--safe">
+      <view class="btn-outline modal-btn" catchtap="onFormCancel">取消</view>
+      <view class="btn-primary modal-btn" catchtap="onFormSubmit">保存</view>
+    </view>
+  </view>
+</view>
+
+<view class="modal-mask" wx:if="{{batchAddVisible}}" catchtap="onBatchAddCancel" catchtouchmove="preventMove">
+  <view class="modal-panel modal-panel--batch" catchtap="preventMove">
+    <view class="modal-header">
+      <text class="modal-title">批量添加</text>
+      <text class="modal-close" catchtap="onBatchAddCancel">取消</text>
+    </view>
+
+    <scroll-view class="modal-body modal-body--batch" scroll-y>
+      <view class="batch-tip">
+        <text class="batch-tip-note">每行一条单词，干扰项用顿号分隔，音标可留空</text>
+      </view>
+
+      <scroll-view class="batch-table-scroll" scroll-x enhanced show-scrollbar="{{false}}">
+        <view class="batch-table">
+          <view class="batch-table-head">
+            <view class="batch-th batch-col--idx">#</view>
+            <view class="batch-th batch-col--word">单词</view>
+            <view class="batch-th batch-col--meaning">释义</view>
+            <view class="batch-th batch-col--distractors">干扰项</view>
+            <view class="batch-th batch-col--phonetic">音标</view>
+            <view class="batch-th batch-col--enabled">启用</view>
+            <view class="batch-th batch-col--action">操作</view>
+          </view>
+
+          <view class="batch-table-row" wx:for="{{batchAddRows}}" wx:key="_id">
+            <view class="batch-td batch-col--idx">{{index + 1}}</view>
+            <view class="batch-td batch-col--word">
+              <input
+                class="batch-cell-input"
+                placeholder="apple"
+                value="{{item.word}}"
+                data-index="{{index}}"
+                data-field="word"
+                bindinput="onBatchAddRowInput"
+              />
+            </view>
+            <view class="batch-td batch-col--meaning">
+              <input
+                class="batch-cell-input"
+                placeholder="苹果"
+                value="{{item.meaning}}"
+                data-index="{{index}}"
+                data-field="meaning"
+                bindinput="onBatchAddRowInput"
+              />
+            </view>
+            <view class="batch-td batch-col--distractors">
+              <input
+                class="batch-cell-input"
+                placeholder="香蕉、橙子"
+                value="{{item.distractorsText}}"
+                data-index="{{index}}"
+                data-field="distractorsText"
+                bindinput="onBatchAddRowInput"
+              />
+            </view>
+            <view class="batch-td batch-col--phonetic">
+              <input
+                class="batch-cell-input"
+                placeholder="/ˈæpl/"
+                value="{{item.phonetic}}"
+                data-index="{{index}}"
+                data-field="phonetic"
+                bindinput="onBatchAddRowInput"
+              />
+            </view>
+            <view class="batch-td batch-col--enabled">
+              <switch
+                checked="{{item.enabled}}"
+                color="#0071e3"
+                data-index="{{index}}"
+                bindchange="onBatchAddRowEnabledChange"
+              />
+            </view>
+            <view class="batch-td batch-col--action">
+              <text class="batch-row-del" data-index="{{index}}" catchtap="onBatchAddRemoveRow">删除</text>
+            </view>
+          </view>
+        </view>
+      </scroll-view>
+
+      <view class="batch-add-row-btn" catchtap="onBatchAddAddRow">+ 添加一行</view>
+      <text class="form-hint form-hint--error" wx:if="{{batchAddError}}">{{batchAddError}}</text>
+    </scroll-view>
+
+    <view class="modal-footer modal-footer--safe">
+      <view class="btn-outline modal-btn" catchtap="onBatchAddCancel">取消</view>
+      <view class="btn-primary modal-btn" catchtap="onBatchAddSubmit">确认添加</view>
+    </view>
+  </view>
+</view>
+
+<view class="modal-mask" wx:if="{{uploadVisible}}" catchtap="onUploadCancel" catchtouchmove="preventMove">
+  <view class="modal-panel" catchtap="preventMove">
+    <view class="modal-header">
+      <text class="modal-title">Excel 批量上传</text>
+      <text class="modal-close" catchtap="onUploadCancel">取消</text>
+    </view>
+
+    <scroll-view class="modal-body" scroll-y>
+      <view class="upload-step">
+        <view class="upload-step-header">
+          <view class="upload-step-num {{uploadStep >= 1 ? 'upload-step-num--active' : ''}}">1</view>
+          <text class="upload-step-title">下载模板</text>
+        </view>
+        <text class="upload-step-desc">请先下载 Excel 模板，按示例格式填写单词信息</text>
+        <view class="btn-outline upload-step-btn" catchtap="onDownloadTemplate">下载 Excel 模板</view>
+        <text class="upload-step-done" wx:if="{{templateDownloaded}}">✓ 模板已下载</text>
+      </view>
+
+      <view class="upload-step">
+        <view class="upload-step-header">
+          <view class="upload-step-num {{uploadStep >= 2 ? 'upload-step-num--active' : ''}}">2</view>
+          <text class="upload-step-title">上传文件</text>
+        </view>
+        <text class="upload-step-desc">编辑完成后，选择填写好的 Excel 文件上传导入</text>
+        <view
+          class="btn-primary upload-step-btn {{templateDownloaded ? '' : 'upload-step-btn--disabled'}}"
+          catchtap="onChooseUploadFile"
+        >
+          {{uploading ? '读取中...' : '选择 Excel 文件'}}
+        </view>
+        <text class="upload-step-note" wx:if="{{!templateDownloaded}}">请先完成第 1 步下载模板</text>
+      </view>
+    </scroll-view>
+
+    <view class="modal-footer modal-footer--safe">
+      <view class="btn-outline modal-btn modal-btn--full" catchtap="onUploadCancel">关闭</view>
+    </view>
+  </view>
+</view>

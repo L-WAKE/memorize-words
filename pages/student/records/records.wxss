@@ -1,0 +1,144 @@
+.records-page {
+  min-height: 100vh;
+}
+
+.stats-card {
+  margin-top: 0;
+  padding: 32rpx 16rpx;
+}
+
+.stats-grid {
+  display: flex;
+  justify-content: space-around;
+}
+
+.stats-cell {
+  text-align: center;
+}
+
+.stats-num {
+  display: block;
+  font-size: 48rpx;
+  font-weight: 600;
+  color: #248a3d;
+}
+
+.stats-num--review {
+  color: #bf4800;
+}
+
+.stats-num--total {
+  color: #0071e3;
+}
+
+.stats-label {
+  display: block;
+  margin-top: 6rpx;
+  font-size: 24rpx;
+  color: rgba(0, 0, 0, 0.48);
+}
+
+.filter-card {
+  padding: 28rpx;
+}
+
+.filter-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.filter-label {
+  font-size: 28rpx;
+  color: rgba(0, 0, 0, 0.48);
+}
+
+.date-picker {
+  flex: 1;
+  margin-left: 24rpx;
+}
+
+.date-picker-value {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  font-size: 32rpx;
+  color: #0071e3;
+  font-weight: 600;
+}
+
+.date-picker-arrow {
+  margin-left: 12rpx;
+  font-size: 22rpx;
+  color: rgba(0, 0, 0, 0.48);
+}
+
+.record-list {
+  margin: 0 24rpx;
+  background: #ffffff;
+  border-radius: 16rpx;
+  overflow: hidden;
+  box-shadow: 0 0 0 1rpx rgba(0, 0, 0, 0.04);
+}
+
+.record-item {
+  padding: 28rpx 24rpx;
+  border-bottom: 2rpx solid #f5f5f7;
+}
+
+.record-item:last-child {
+  border-bottom: none;
+}
+
+.record-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+}
+
+.record-word {
+  font-size: 34rpx;
+  font-weight: 600;
+  color: #1d1d1f;
+  flex: 1;
+  min-width: 0;
+  word-break: break-all;
+}
+
+.status-badge {
+  flex-shrink: 0;
+  font-size: 22rpx;
+  padding: 6rpx 14rpx;
+  border-radius: 980rpx;
+  font-weight: 500;
+}
+
+.badge--passed {
+  background: rgba(52, 199, 89, 0.12);
+  color: #248a3d;
+}
+
+.badge--failed {
+  background: rgba(255, 59, 48, 0.12);
+  color: #d70015;
+}
+
+.badge--unknown {
+  background: rgba(255, 149, 0, 0.12);
+  color: #bf4800;
+}
+
+.record-meaning {
+  display: block;
+  margin-top: 8rpx;
+  font-size: 28rpx;
+  color: rgba(0, 0, 0, 0.48);
+}
+
+.record-time {
+  display: block;
+  margin-top: 6rpx;
+  font-size: 24rpx;
+  color: rgba(0, 0, 0, 0.32);
+}

@@ -1,0 +1,45 @@
+<view class="modal-mask" wx:if="{{visible}}" bindtap="onCancel" catchtouchmove="stopPropagation">
+  <view class="modal-panel" catchtap="stopPropagation">
+    <view class="modal-header">
+      <text class="modal-title">{{mode === 'add' ? '新增学生' : '编辑学生'}}</text>
+      <text class="modal-close" bindtap="onCancel">取消</text>
+    </view>
+
+    <view class="form-group">
+      <text class="form-label">学生姓名</text>
+      <input
+        class="form-input"
+        placeholder="2～20 字"
+        value="{{form.studentName}}"
+        data-field="studentName"
+        bindinput="onInput"
+      />
+      <text class="form-hint form-hint--error" wx:if="{{errors.studentName}}">{{errors.studentName}}</text>
+    </view>
+
+    <view class="form-group">
+      <text class="form-label">学生年龄（选填）</text>
+      <input
+        class="form-input"
+        type="number"
+        placeholder="3～18"
+        value="{{form.studentAge}}"
+        data-field="studentAge"
+        bindinput="onInput"
+      />
+      <text class="form-hint form-hint--error" wx:if="{{errors.studentAge}}">{{errors.studentAge}}</text>
+    </view>
+
+    <view class="form-group">
+      <text class="form-label">年级（选填）</text>
+      <picker mode="selector" range="{{gradeOptions}}" value="{{gradeIndex >= 0 ? gradeIndex : 0}}" bindchange="onGradeChange">
+        <view class="form-input picker-value">{{form.studentGrade || '请选择年级'}}</view>
+      </picker>
+    </view>
+
+    <view class="modal-footer">
+      <view class="btn-outline modal-btn" bindtap="onCancel">取消</view>
+      <view class="btn-primary modal-btn" bindtap="onSubmit">保存</view>
+    </view>
+  </view>
+</view>
